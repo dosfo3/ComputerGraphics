@@ -43,7 +43,7 @@ public class Model {
             for (int index : polygon.getVertexIndices()) {
                 if (index < 0 || index >= vertices.size()) {
                     throw new IllegalArgumentException(
-                            "Полигон содержит некорректный индекс вершины: " + index
+                            "Некорректный индекс вершины: " + index
                     );
                 }
             }
@@ -70,10 +70,50 @@ public class Model {
         for (int index : indices) {
             if (index != -1 && (index < 0 || index >= dataSize)) {
                 throw new IllegalArgumentException(
-                        "Полигон содержит некорректный индекс " + dataName + ": " + index
+                        "Некорректный индекс " + dataName + ": " + index
                 );
             }
         }
+    }
+
+    /**
+     * Удаляет полигон по его индексу в списке.
+     */
+    public void removePolygon(int polygonIndex) {
+        if (polygonIndex < 0 || polygonIndex >= polygons.size()) {
+            throw new IndexOutOfBoundsException(
+                    "Некорректный индекс полигона: " + polygonIndex
+            );
+        }
+
+        polygons.remove(polygonIndex);
+    }
+
+    /**
+     * Удаляет вершину и все полигоны, которые её используют.
+     * Индексы оставшихся вершин автоматически пересчитываются.
+     */
+    public void removeVertex(int vertexIndex) {
+        if (vertexIndex < 0 || vertexIndex >= vertices.size()) {
+            throw new IndexOutOfBoundsException(
+                    "Некорректный индекс вершины: " + vertexIndex
+            );
+        }
+
+        List<Polygon> updatedPolygons = new ArrayList<>();
+
+        for (Polygon polygon : polygons) {
+            Polygon updatedPolygon = polygon.withoutVertex(vertexIndex);
+
+            if (updatedPolygon != null) {
+                updatedPolygons.add(updatedPolygon);
+            }
+        }
+
+        vertices.remove(vertexIndex);
+
+        polygons.clear();
+        polygons.addAll(updatedPolygons);
     }
 
     public List<Vertex> getVertices() {
